@@ -53,3 +53,24 @@ Delete only fixtures created for this test. Remove generated accounts through th
 ## History behavior
 
 History starts with Step 5; previous edits are not backfilled. It records successful project/task/member/comment changes made through the application's asynchronous database save path, in the same transaction. It is project-scoped activity, not a permanent compliance audit: deleting a project deletes its activity, and direct SQL changes are not captured. Task detail shows the latest 30 events; project activity provides paginated history.
+
+
+## Additional hardening checks
+
+Run these after the security-hardening changes have been built and deployed. The changes are not considered verified until the actual results are recorded.
+
+| Case | Action | Expected result |
+| --- | --- | --- |
+| Security headers | Inspect response headers for home, login, dashboard and error responses. | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()` are present. |
+| Clickjacking | Attempt to load the staging site in an iframe on a separate test origin controlled by the team. | Browser refuses to render the site in the frame. Do not test against an unrelated website. |
+| Account rate limit | From one test client, make more than 10 POST requests in one minute to Identity Razor Pages, excluding logout. | Excess requests receive HTTP 429. Normal access resumes after the fixed window. |
+| Login lockout | Submit an incorrect password repeatedly for a disposable test account. | After five failed attempts, Identity applies a 15-minute lockout. Verify recovery after the lockout period or reset the test account through an authorized administrative procedure. |
+| Authentication cookie | Sign in over HTTPS and inspect the authentication cookie. | Cookie is HttpOnly, Secure outside Development, SameSite=Lax, and has a 30-minute idle lifetime with sliding renewal. |
+| Anti-forgery cookie | Inspect the anti-forgery cookie over HTTPS. | Cookie is HttpOnly, Secure outside Development, and SameSite=Lax. |
+| Role demotion | Demote a signed-in Manager, then retry a Manager-only request using the existing session. | Security-stamp validation rejects the stale permissions; the user must authenticate again. |
+| Regression | Repeat the existing functional, authorization, comments, activity, membership and cleanup cases. | Existing intended workflows continue to work; no new unauthorized access is possible. |
+
+### Rate-limiter deployment limitation
+
+The account-page limiter is in-memory and applies per application instance. It is a useful single-instance staging control, not a distributed abuse-prevention service. Multi-instance production hosting should use a shared/distributed rate-limiting strategy and correctly configured trusted-proxy handling. Do not infer the original client IP from arbitrary forwarded headers.
+
