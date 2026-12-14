@@ -31,7 +31,7 @@ The initial administrator must be assigned through a controlled, one-time databa
 
 ## Staging configuration
 
-Set ASPNETCORE_ENVIRONMENT=Staging and supply ConnectionStrings:DefaultConnection in the hosting environment. LocalDB is rejected outside Development. Review `TaskTrack/docs/Staging-deployment.md` before deploying. The staging registration policy allows synthetic test accounts without email confirmation; email delivery/password-recovery service configuration is not included.
+Set ASPNETCORE_ENVIRONMENT=Staging and supply ConnectionStrings:DefaultConnection in the hosting environment. LocalDB is rejected outside Development. Review `TaskTrack/docs/Staging-deployment.md` before deploying. Part 2 requires confirmed accounts by default in Staging. Before publishing, verify reviewer accounts are confirmed and configure email delivery for registration and password recovery. This repository does not include an email delivery service.
 
 The database must be migrated before the first application start. `/healthz` reports application/database availability without returning connection details.
 
@@ -45,8 +45,13 @@ Only the agreed staging hostname, synthetic test accounts, and authorized testin
 
 Source is public at https://github.com/Thotherguy/TaskTrack . Verified staging: https://thotherguy-001-site1.gtempurl.com .
 
-Staging runs on a myASP.NET 60-day free trial with SQL Server 2022. Register then log in; new users are Members. Reviewer Manager/Member credentials are distributed separately and must never be committed. Manager owns the synthetic demonstration project; the assigned Member sees its walkthrough task. The outsider reviewer account is outside that project. Admin can read across projects; project writes remain owner-only.
+Staging runs on a myASP.NET 60-day free trial with SQL Server 2022. Use a confirmed reviewer account. New users receive the Member role. Reviewer Manager/Member credentials are distributed separately and must never be committed. Manager owns the synthetic demonstration project; the assigned Member sees its walkthrough task. The outsider reviewer account is outside that project. Admin can read across projects; project writes remain owner-only.
 
-Hosted verification passed 41 functional/security checks plus 25 additional authorization, cleanup and demo-setup checks. HTTPS home, registration, login and database health returned 200. These checks do not constitute a complete security audit. Detailed tester instructions: [Deployment handover](TaskTrack/docs/Deployment-handover.md).
+The original Part 1 deployment passed 41 functional/security checks plus 25 additional authorization, cleanup and demo-setup checks. HTTPS home, registration, login and database health returned 200. These checks do not constitute a complete security audit. Detailed tester instructions: [Deployment handover](TaskTrack/docs/Deployment-handover.md).
 
 The trial expires; confirm its expiry in the hosting panel and keep it active for the agreed assessment window. No paid plan was enabled. The earlier Azure deployment is not the assessment endpoint.
+
+## Part 2 local checks
+
+From the TaskTrack project directory, run **dotnet run --project ../checks -c Release**. These checks use a local HTTP server without a live database. They do not verify hosted sign-in or deployment. Confirm the deployed HTML contains the group14-part2 release marker before retesting staging.
+
